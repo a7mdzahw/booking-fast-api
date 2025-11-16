@@ -4,14 +4,13 @@ from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 
 from alembic import context
+from sqlmodel import SQLModel
 
-# DB
-from db import Base
-
-# Models
-from models.room import Room
-from models.user import User
-from models.reservation import Reservation
+# Import all models so their metadata is registered
+# This must be done before accessing SQLModel.metadata
+from models.room import Room  # noqa: F401
+from models.user import User  # noqa: F401
+from models.reservation import Reservation  # noqa: F401
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -24,9 +23,8 @@ if config.config_file_name is not None:
 
 # add your model's MetaData object here
 # for 'autogenerate' support
-# from myapp import mymodel
-# target_metadata = mymodel.Base.metadata
-target_metadata = Base.metadata
+# SQLModel.metadata contains all registered table metadata
+target_metadata = SQLModel.metadata
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:

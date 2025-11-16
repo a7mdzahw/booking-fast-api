@@ -1,17 +1,31 @@
 from db import Base
-from sqlalchemy import Column, Integer, String
-from sqlalchemy.orm import relationship
+
 from pydantic import BaseModel
-from typing import Optional
+from typing import TYPE_CHECKING
+from enum import Enum
+from sqlmodel import Field, Relationship
+
+if TYPE_CHECKING:
+    from models.reservation import Reservation
 
 
-class User(Base):
+class UserStatus(str, Enum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+    PENDING = "pending"
+    BLOCKED = "blocked"
+    DELETED = "deleted"
+
+
+class User(Base, table=True):
     __tablename__ = "users"
-    id = Column(Integer, primary_key=True)
-    username = Column(String, nullable=False)
-    email = Column(String, nullable=False)
-    password = Column(String, nullable=False)
-    reservations = relationship("Reservation", back_populates="user")
+    id: int = Field(default=None, primary_key=True)
+    clerk_id: str = Field(nullable=False)
+    username: str = Field(nullable=False)
+    email: str = Field(nullable=False)
+    password: str | None = Field(nullable=True)
+    status: UserStatus = Field(default=UserStatus.ACTIVE)
+    reservations: list["Reservation"] = Relationship(back_populates="user")
 
 
 class UserResponse(BaseModel):
@@ -40,4 +54,4 @@ class Token(BaseModel):
 
 
 class TokenData(BaseModel):
-    user_id: Optional[int] = None
+    user_id: str = None

@@ -1,16 +1,19 @@
 from db import Base
-from sqlalchemy import Column, Integer, String, Boolean
-from sqlalchemy.orm import relationship
 from pydantic import BaseModel
+from typing import TYPE_CHECKING
+from sqlmodel import Field, Relationship
+
+if TYPE_CHECKING:
+    from models.reservation import Reservation
 
 
-class Room(Base):
+class Room(Base, table=True):
     __tablename__ = "rooms"
-    id = Column(Integer, primary_key=True)
-    name = Column(String, nullable=False)
-    capacity = Column(Integer, nullable=False)
-    is_available = Column(Boolean, default=True)
-    reservations = relationship("Reservation", back_populates="room")
+    id: int = Field(default=None, primary_key=True)
+    name: str = Field(nullable=False)
+    capacity: int = Field(nullable=False)
+    is_available: bool = Field(default=True)
+    reservations: list["Reservation"] = Relationship(back_populates="room")
 
 
 class RoomResponse(BaseModel):
